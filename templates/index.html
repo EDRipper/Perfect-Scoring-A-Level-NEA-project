@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html>
+    <div id = "center">
+    <h1><b><u>SLIDE GAME</u></b></h1>
+    <title>Slide Game</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <body, id="body2"><br>Click on a tile to slide it into the blank space!<br> </body>
+    <body, id = "body"><a href="/">Return to menu (resets progress)</a> <br>
+        <div class="container", id="container">
+        </div>
+    </body>
+    </div>
+</html>
+
+<style>
+#center{
+    position: absolute;
+    top: 50%;
+    -ms-transform: translateY(-50%);
+    transform: translateY(-50%);
+}
+
+.review {
+    aspect-ratio: 20 / 9;
+    font-size: 5vmin;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    background-color: #0377fc;
+
+}
+.restart {
+    aspect-ratio: 20 / 9;
+    font-size: 5vmin;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    background-color: #fc0328;
+    left: 50vw;
+    transform translateX(-50%)
+}
+.container { /*this is for the box that the game is played in */
+    background-color: white;
+    position: relative;
+    display: grid;
+    margin:auto;
+    height: 67vmin;
+    width: 67vmin;
+    aspect-ratio: 1/1;
+    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-areas:
+    "item1 item2 item3"
+    "item4 item5 item6"
+    "item7 item8 item9";
+    border: 5px solid black;
+}
+
+
+.blank { /* format for the blank tile*/
+    all: unset;
+    font-size: 16vmin;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    border: 0px solid black;
+    background-color: #FFF;
+    -webkit-appearance: none;
+    max-width: 22vmin;
+    display: flex;
+    width: min(21vmin, 100%);
+    height: min(21vmin, 100%);
+    aspect-ratio: 1 / 1;
+}
+img {
+    pointer-events: none;
+}
+
+
+h1 { /* format for the title*/
+    text-align: center;
+    width: 100vmin;
+    height: 8vmin;
+    margin: auto;
+    padding:0px;
+    font-size:8vmin;
+}
+body{ /* format for the body text*/
+    background-color: #7780A2;
+    text-align: center;
+    font-size:4vmin;
+    width: 100vmin;
+    height: 10vmin;
+    margin: auto;
+    padding: 10;
+}
+
+button { /* format for the tiles.*/
+    pointer-events: auto;
+    all: unset;
+    font-size: 16vmin;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid black;
+    background-color: #b7d3e8;
+    -webkit-appearance: none;
+    max-width: 22vmin;
+    display: flex;
+    width: min(21vmin, 100%);
+    height: min(21vmin, 100%);
+    aspect-ratio: 1 / 1;
+
+}
+
+</style>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js">
+//import AJAX (Asynchronous javascript and XML, used for sending data to the server)
+</script>
+<script>
+    function postPSWD(){//transfer the password over HTTPS
+        const PSWD = prompt('please enter the password sent within 5 minutes')
+        $.post("/postPSWD", { password: PSWD, moves: 999}, function (response) {
+            if (response.success) {//if password was correct
+                window.location.href = "/review";
+                //redirect user to the score board
+            } else {
+                alert("Wrong Password, please re-authenticate");
+            }
+        });
+    }
+    function postAndRedirect(moves){//take an input for email address and send it to the server.
+        const user = prompt('Please enter your email to sign on.')
+        //create a payload including the email and number of moves.
+        $.post("/post", { user: user, moves: moves }, function (response) {
+            if (response.success) {//if data recieved and valid email address
+                postPSWD();//move to the next stage, authenticating passwords.
+            } else {//email address entered wasnt real, allow for a retry.
+                alert("Invalid Email Address, please try again");
+            }
+        });
+    }
+
+    var win = false
+    var buttonList = []//create an array to hold all the buttons
+    //this allows us to easily reference buttons later and distinguish between those in game and those related to the website as a whole.
+
+    var moves = 0
+    var start = {{ start | tojson}}
+    console.log(start)
+    var current = {{ current | tojson}}
+    var game = {
+        StartState: {{ current | tojson}}
+    }
+    var Conditions = {{ Conditions | tojson}}//pass in the set of conditions
+    for (let i = 0; i < 9; i++) {//dynamically create each button, assigning it to a position in the list. 0 indexed
+        var main = document.getElementById("container")//within the container,
+        if (game.StartState[i]!=" "){//if we are working with a filled in tile:
+            newButton=document.createElement('button')//create a button
+            buttonList.push(newButton);//add it to the list
+            buttonList[i].textContent = (game.StartState[i]);//add text to each button
+            part1='move("';//each button needs to pass its own value to the move function
+            command=part1.concat((game.StartState[i]).toString(), '")');
+            buttonList[i].setAttribute('onclick',command);//run the move function when clicked, inputing the buttons tile value
+            buttonList[i].setAttribute('id',i+1);//each button is given its own id
+            main.appendChild(buttonList[i]);
+            buttonList[i].style.gridColumn = (i%3)+1;//place the buttons into the grid
+            buttonList[i].style.gridRow = ~~((i / 3))+1;
+
+        }else{//for the empty tile
+            newButton=document.createElement('button')//create a button
+            buttonList.push(newButton);
+            buttonList[i].textContent = (game.StartState[i]);
+            buttonList[i].setAttribute('id',i+1);//assign it an ID
+            main.appendChild(buttonList[i]);//add it to the list of in game buttons
+            buttonList[i].setAttribute('class',"blank");//style it as blank
+            buttonList[i].style.gridColumn = (i%3)+1;//place it in the grid
+            buttonList[i].style.gridRow = ~~((i / 3))+1;
+        }
+    }
+    for (let i = 0; i<Conditions.length; i++){
+        //place in the conditions
+        if (Conditions[i][0]=="+"){
+            let img=document.createElement('img')//create an image
+            img.style="width: 67vmin; position:absolute;"//scale it
+            if ([1,6,11].includes(Conditions[i][1])){
+                img.src = '/static/Add1horizontal.png'
+                img.style="width: 67vmin; position:absolute;"//scale it
+                img.style.gridColumn=1//position symbol
+                img.style.gridRow=(Conditions[i][1])+(-4*Math.floor(Conditions[i][1]/5))
+                //img.style.gridRow=(Conditions[i][1]+(-5*Math.floor(Conditions[i][1]/5)))
+
+            }
+            else if ([2,7,12].includes(Conditions[i][1])){
+                img.src = '/static/Add2horizontal.png'
+                img.style="width: 67vmin; position:absolute;"//scale it
+                img.style.gridColumn=1//position symbol
+                img.style.gridRow=(Conditions[i][1]+(-5*Math.floor(Conditions[i][1]/5)))
+            }
+            else if ([3,4,5].includes(Conditions[i][1])){
+                img.src = '/static/Add1vertical.png'
+                img.style="height: 67vmin; position:absolute;"//scale it
+                img.style.gridRow=1
+                img.style.gridColumn=(Conditions[i][1]-2)+(-5*Math.floor(Conditions[i][1]/6))
+            }
+            else if ([8,9,10].includes(Conditions[i][1])){
+                img.src = '/static/Add2vertical.png'
+                img.style="height: 67vmin; position:absolute;"//scale it
+                img.style.gridRow=1
+                img.style.gridColumn=(Conditions[i][1]-2)+(-5*Math.floor(Conditions[i][1]/6))
+
+            }
+            main.appendChild(img);//put into document
+
+        }
+        if (Conditions[i][0]=="-"){
+            let img=document.createElement('img')//create an image
+            img.style="width: 67vmin; position:absolute;"//scale it
+            if ([1,6,11].includes(Conditions[i][1])){
+                img.src = '/static/Sub1horizontal.png'
+                img.style="width: 67vmin; position:absolute;"//scale it
+                img.style.gridColumn=1//position symbol
+                img.style.gridRow=(Conditions[i][1])+(-4*Math.floor(Conditions[i][1]/5))
+                //img.style.gridRow=(Conditions[i][1]+(-5*Math.floor(Conditions[i][1]/5)))
+            }
+            else if ([2,7,12].includes(Conditions[i][1])){
+                img.src = '/static/Sub2horizontal.png'
+                img.style="width: 67vmin; position:absolute;"//scale it)
+                img.style.gridColumn=1//position symbol
+                img.style.gridRow=(Conditions[i][1]+(-5*Math.floor(Conditions[i][1]/5)))
+            }
+            else if ([3,4,5].includes(Conditions[i][1])){
+                img.src = '/static/Sub1vertical.png'
+                img.style="height: 67vmin; position:absolute;"//scale it
+                img.style.gridRow=1
+                img.style.gridColumn=(Conditions[i][1]-2)+(-5*Math.floor(Conditions[i][1]/6))
+
+            }
+            else if ([8,9,10].includes(Conditions[i][1])){
+                img.src = '/static/Sub2vertical.png'
+                img.style="height: 67vmin; position:absolute;"//scale it
+                img.style.gridRow=1
+                img.style.gridColumn=(Conditions[i][1]-2)+(-5*Math.floor(Conditions[i][1]/6))
+            }
+            main.appendChild(img);//put into document
+        }
+        if (Conditions[i][0]=="*"){
+            let img=document.createElement('img')//create an image
+            img.style="width: 67vmin; position:absolute;"//scale it
+            if ([1,6,11].includes(Conditions[i][1])){
+                img.src = '/static/Mult1horizontal.png'
+                img.style="width: 67vmin; position:absolute;"//scale it
+                img.style.gridColumn=1//position symbol
+                img.style.gridRow=(Conditions[i][1])+(-4*Math.floor(Conditions[i][1]/5))
+                //img.style.gridRow=(Conditions[i][1]+(-5*Math.floor(Conditions[i][1]/5)))
+            }
+            else if ([2,7,12].includes(Conditions[i][1])){
+                img.src = '/static/Mult2horizontal.png'
+                img.style="width: 67vmin; position:absolute;"//scale it
+                img.style.gridColumn=1//position symbol
+                img.style.gridRow=(Conditions[i][1]+(-5*Math.floor(Conditions[i][1]/5)))
+            }
+            else if ([3,4,5].includes(Conditions[i][1])){
+                img.src = '/static/Mult1vertical.png'
+                img.style="height: 67vmin; position:absolute;"//scale it
+                img.style.gridRow=1
+                img.style.gridColumn=(Conditions[i][1]-2)+(-5*Math.floor(Conditions[i][1]/6))
+            }
+            else if ([8,9,10].includes(Conditions[i][1])){
+                img.src = '/static/Mult2vertical.png'
+                img.style="height: 67vmin; position:absolute;"//scale it
+                img.style.gridRow=1
+                img.style.gridColumn=(Conditions[i][1]-2)+(-5*Math.floor(Conditions[i][1]/6))
+            }
+            main.appendChild(img);//put into document
+        }
+        if (Conditions[i][0]=="/"){
+            let img=document.createElement('img')//create an image
+            img.style="width: 67vmin; position:absolute;"//scale it
+            if ([1,6,11].includes(Conditions[i][1])){
+                img.src = '/static/Div1horizontal.png'
+                img.style="width: 67vmin; position:absolute;"//scale it
+                img.style.gridColumn=1//position symbol
+                img.style.gridRow=(Conditions[i][1])+(-4*Math.floor(Conditions[i][1]/5))
+            }
+            else if ([2,7,12].includes(Conditions[i][1])){
+                img.src = '/static/Div2horizontal.png'
+                img.style="width: 67vmin; position:absolute;"//scale it
+                img.style.gridColumn=1//position symbol
+                img.style.gridRow=(Conditions[i][1]+(-5*Math.floor(Conditions[i][1]/5)))
+            }
+            else if ([3,4,5].includes(Conditions[i][1])){
+                img.src = '/static/Div1vertical.png'
+                img.style="height: 67vmin; position:absolute;"//scale it
+                img.style.gridRow=1
+                img.style.gridColumn=(Conditions[i][1]-2)+(-5*Math.floor(Conditions[i][1]/6))
+            }
+            else if ([8,9,10].includes(Conditions[i][1])){
+                img.src = '/static/Div2vertical.png'
+                img.style="height: 67vmin; position:absolute;"//scale it
+                img.style.gridRow=1
+                img.style.gridColumn=(Conditions[i][1]-2)+(-5*Math.floor(Conditions[i][1]/6))
+
+            }
+            main.appendChild(img);//put into document
+        }
+    }
+
+    var scoreDiv=document.createElement('div')
+    if (start==true){//if the player has clicked to play
+        var repeat = false
+        let solutions={{solutions | tojson}}.toString();
+        //solutions=JSON.parse(solutions);
+        function move(tile){//when a button is clicked,
+            let tilePos = game.StartState.indexOf(tile)//find the position of the clicked tile
+            let blankPos = game.StartState.indexOf(" ")//find the position of the blank tile
+            let validityCheckTilePos = current.indexOf(tile)//compare to its original position
+            let validityCheckBlankPos = current.indexOf(" ")//same for the blank tile
+            blank=document.getElementById(blankPos+1)
+            var a = blank.style.gridRow//temporary variables so we can swap the buttons around
+            var b = blank.style.gridColumn//store both the collumn and row
+            let valid = false//assume move cannot be made
+            let difference = Math.max(validityCheckTilePos,validityCheckBlankPos)-Math.min(validityCheckTilePos,validityCheckBlankPos)
+            if (difference == 3){//numbers adjacent within a column
+                valid = true
+            }
+            if ((difference  == 1) && (Math.floor(validityCheckBlankPos / 3)==(Math.floor(validityCheckTilePos / 3)))){//numbers adjacent within row
+                valid = true
+            }
+            target=document.getElementById(tilePos+1)
+
+            if ((win == false) && (valid == true)){//if move can be made without winning
+                moves=moves+1//increment the moves counter
+                scoreDiv.innerHTML = "Moves: ".concat(moves);//update the score counter
+                body=document.getElementById("body")//create a variable to refer to the html body
+                body.appendChild(scoreDiv);//add the score to the html body
+                var c = target.style.gridRow//more temporary variables to store grid and row of blank space
+                var d = target.style.gridColumn
+                target.style.gridRow = a
+                target.style.gridColumn = b
+
+                blank.style.gridRow = c
+                blank.style.gridColumn = d//swap over the position of the blank and the selected button
+
+                current[validityCheckBlankPos]=current[validityCheckTilePos]//swap them over in the list that stores order of tiles
+                current[validityCheckTilePos]=" "//put the blank where the tile used to be
+                if (solutions.includes(current.toString())){//if player has won
+                    win=true
+                    start=false//update variables to prevent any further moves
+                    for (let i = 0; i < 9; i++){
+                        buttonList[i].style.background="#37f531"//colour every tile green
+                    }
+                    var main = document.getElementById("body")//create two new buttons, one for reviewing the score and one to reset
+                    restart=document.createElement('button')
+                    restart.setAttribute('class',"restart");
+                    restart.textContent = ("restart");
+                    restart.setAttribute('onclick',"location.href = 'https://euanripper.pythonanywhere.com/'");
+                    main.appendChild(restart);
+                    if (window.location.href=="https://euanripper.pythonanywhere.com/demon"){
+                        review=document.createElement('button')
+                        review.setAttribute('class',"review");
+                        review.textContent = ("review");
+                        review.setAttribute('onclick',"postAndRedirect(moves)")
+                        //review.addEventListener('click', postAndRedirect);
+                        main.appendChild(review);
+                    }
+
+
+                }else{//if player has won and then somehow moves again (shouldn't ever happen)
+                    for (let i = 0; i < 9; i++){//turn the grid back to regular colour
+                        buttonList[i].style.background="#b7d3e8"
+                        if (buttonList[i].className=="blank"){
+                            buttonList[i].style.background="#FFF"
+                        }
+                    }
+                }
+            }
+            if ((valid==false) && (win==false) && (repeat==false)){//player has made an invalid move
+                alert("please select an adjacent tile to the space")
+                repeat=true
+            }
+        }
+
+    }
+</script>
+
+<noscript>This website relies on JavaScript to function, please enable it to proceed.</noscript>
+

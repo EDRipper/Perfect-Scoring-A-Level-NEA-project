@@ -1,0 +1,8 @@
+.git
+NEA.pdf
+evenPolarity.txt
+oddPolarity.txt
+heapOdd.txt
+static/oddPolarity.txt
+instance/
+*.db

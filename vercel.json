@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "flask_app.py",
+      "use": "@vercel/python",
+      "config": { "includeFiles": ["templates/**", "static/**"] }
+    }
+  ],
+  "routes": [
+    { "src": "/static/(.*)", "dest": "/flask_app.py" },
+    { "src": "/(.*)", "dest": "/flask_app.py" }
+  ]
+}
