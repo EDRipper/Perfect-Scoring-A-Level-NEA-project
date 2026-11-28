@@ -4,6 +4,7 @@ An online puzzle game I built for my A-level Computer Science NEA at Queen Eliza
 Crediton. It scored 74/75. The full write-up (research, design, implementation, testing and
 evaluation) is in [`NEA.pdf`](NEA.pdf).
 
+The submission is a web app, and can be played here: [nea-slide-game.vercel.app](https://nea-slide-game.vercel.app/)
 ## Synopsis
 
 
