@@ -43,7 +43,9 @@ one-time-password login. The original site ran on pythonanywhere.
 ## Note
 
 The PDF is my full submission and original work, from before vibecoding existed. The server I was hosting with expired so I've had an agent swap it onto vercel.
-
+It's not pretty or amazing, but it checks all the boxes that examiners look for.
 If you want similar marks the real effort is in writing up everything you do :)
 
-Good luck! Euan.
+Good luck! ~Euan.
+
+PS: drop a ⭐ if you found this useful!
