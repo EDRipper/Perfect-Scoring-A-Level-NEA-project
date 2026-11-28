@@ -6,7 +6,6 @@ evaluation) is in [`NEA.pdf`](NEA.pdf).
 
 ## Synopsis
 
-In my own words from the NEA:
 
 > For my project I will develop an online puzzle game. This will involve an algorithm to generate
 > the puzzle, a database to store scores and a website through which users can interact. To make a
@@ -27,11 +26,12 @@ out that the game:
 - Interacts with a database to store records for players, and encrypts any personal data stored in
   the database.
 
-The central problem, in my words from the NEA, was ensuring the generated puzzle had only one
+The central problem was ensuring the generated puzzle had only one
 solution. I ended up generating networks to hold all possible states of the game and implementing
 traversal algorithms to work out the optimal choice of move through this network, which also let me
 check whether a desired state was reachable. I also wrote my own one-time-password login system for
-the learning, rather than using an off-the-shelf one.
+the learning, rather than using an off-the-shelf one. These aren't the best solutions, but they implement 
+techniques taught in A level classes, which is what scores points. 
 
 ## Stack
 
@@ -39,20 +39,9 @@ A Flask (Python) server renders the game and handles data over AJAX. The client 
 HTML, CSS and JavaScript. Scores were stored in a MySQL leaderboard, with a hand-rolled TOTP-style
 one-time-password login. The original site ran on pythonanywhere.
 
-## About this repository and the live demo
+## Note
 
-The code here is my original assessed NEA work, written by hand. The original public site ran on
-pythonanywhere with a MySQL database and a Gmail one-time-password emailer.
-
-For a permanent public showcase I later had an agent redeploy the project. That needed only
-portability changes to the hosting, not changes to the game: reading the secret key and database URL
-from environment variables, using relative file paths instead of the original absolute pythonanywhere
-paths, falling back to a local SQLite store, and adding a `requirements.txt` and `Procfile`. The
-leaderboard and the one-time-password email depend on the original credentials and are inactive in
-the showcase build. The puzzle itself is fully playable. The original database password was removed
-from the public source.
-
----
+The PDF is my full submission and original work, from before vibecoding existed. The server I was hosting with expired so I've had an agent swap it onto vercel.
 
 If you want similar marks the real effort is in writing up everything you do :)
 
